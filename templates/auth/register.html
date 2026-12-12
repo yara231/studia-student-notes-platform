@@ -1,0 +1,40 @@
+{% extends "auth/layout.html" %}
+{% block title %}Create account{% endblock %}
+
+{% block auth %}
+<h2 class="auth-title">Create your account</h2>
+<p class="auth-sub">Student accounts are created instantly. Admin accounts are managed by the course administrator.</p>
+
+<form method="post" action="{{ url_for('auth.register') }}" class="form" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="field{% if errors.name %} has-error{% endif %}">
+    <label for="name">Full name</label>
+    <input type="text" id="name" name="name" value="{{ form.name }}" autocomplete="name" placeholder="Malak Hossam" maxlength="100"
+           {% if errors.name %}aria-invalid="true" aria-describedby="name-error"{% endif %} required autofocus>
+    {% if errors.name %}<p class="field-error" id="name-error">{{ errors.name }}</p>{% endif %}
+  </div>
+
+  <div class="field{% if errors.email %} has-error{% endif %}">
+    <label for="email">Email address</label>
+    <input type="email" id="email" name="email" value="{{ form.email }}" autocomplete="username" placeholder="name@university.edu.eg" maxlength="150"
+           {% if errors.email %}aria-invalid="true" aria-describedby="email-error"{% endif %} required>
+    {% if errors.email %}<p class="field-error" id="email-error">{{ errors.email }}</p>{% endif %}
+  </div>
+
+  <div class="field{% if errors.password %} has-error{% endif %}">
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" autocomplete="new-password" placeholder="At least 8 characters"
+           {% if errors.password %}aria-invalid="true" aria-describedby="password-error"{% endif %} required>
+    {% if errors.password %}
+      <p class="field-error" id="password-error">{{ errors.password }}</p>
+    {% else %}
+      <p class="field-hint">At least 8 characters. It is stored only as a hash.</p>
+    {% endif %}
+  </div>
+
+  <button class="btn btn-primary btn-block" type="submit">Create account</button>
+</form>
+
+<p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Add a resource{% endblock %}
+
+{% block content %}
+<div class="shell page page-narrow">
+  <header class="page-head page-head-simple">
+    <div>
+      <p class="eyebrow">Contribute</p>
+      <h1>Add a resource</h1>
+      <p class="page-sub">Share a text note or an external link. An admin reviews every submission before it appears in the library, and you get a notification with the decision.</p>
+    </div>
+  </header>
+
+  <form method="post" action="{{ url_for('student.add_resource') }}" class="form form-card" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <fieldset class="field field-plain">
+      <legend class="field-label">What are you sharing?</legend>
+      <div class="type-choice">
+        <label class="type-option{% if form.resource_type == 'text_note' %} is-selected{% endif %}">
+          <input type="radio" name="resource_type" value="text_note" data-type-toggle{% if form.resource_type == 'text_note' %} checked{% endif %}>
+          <span class="type-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+          </span>
+          <span class="type-copy"><strong>Text note</strong><span>Write or paste your notes directly here.</span></span>
+        </label>
+        <label class="type-option{% if form.resource_type == 'link' %} is-selected{% endif %}">
+          <input type="radio" name="resource_type" value="link" data-type-toggle{% if form.resource_type == 'link' %} checked{% endif %}>
+          <span class="type-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>
+          </span>
+          <span class="type-copy"><strong>External link</strong><span>Point to a page, a video or a file elsewhere.</span></span>
+        </label>
+      </div>
+      {% if errors.resource_type %}<p class="field-error">{{ errors.resource_type }}</p>{% endif %}
+    </fieldset>
+
+    <div class="field{% if errors.title %} has-error{% endif %}">
+      <label for="title">Title</label>
+      <input type="text" id="title" name="title" value="{{ form.title }}" maxlength="100" placeholder="e.g. Normalisation from 1NF to 3NF, worked example"
+             data-counter-for="title" {% if errors.title %}aria-invalid="true" aria-describedby="title-error"{% endif %} required>
+      <div class="field-foot">
+        {% if errors.title %}<p class="field-error" id="title-error">{{ errors.title }}</p>{% else %}<p class="field-hint">One clear line. The admin sees this first.</p>{% endif %}
+        <p class="counter"><span data-count="title">{{ form.title|length }}</span>/100</p>
+      </div>
+    </div>
+
+    <div class="field{% if errors.subject_id %} has-error{% endif %}">
+      <label for="subject_id">Subject</label>
+      <div class="select-wrap">
+        <select name="subject_id" id="subject_id" {% if errors.subject_id %}aria-invalid="true" aria-describedby="subject-error"{% endif %} required>
+          <option value="">Choose a subject</option>
+          {% for s in subjects %}
+          <option value="{{ s.subject_id }}"{% if form.subject_id|string == s.subject_id|string %} selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% if errors.subject_id %}<p class="field-error" id="subject-error">{{ errors.subject_id }}</p>{% endif %}
+    </div>
+
+    <div class="field{% if errors.description %} has-error{% endif %}">
+      <label for="description">Short description</label>
+      <textarea id="description" name="description" rows="3" maxlength="300" data-counter-for="description"
+                placeholder="What is inside, and who is it for? Two sentences is enough."
+                {% if errors.description %}aria-invalid="true" aria-describedby="description-error"{% endif %} required>{{ form.description }}</textarea>
+      <div class="field-foot">
+        {% if errors.description %}<p class="field-error" id="description-error">{{ errors.description }}</p>{% else %}<p class="field-hint">This is the line students read on the card.</p>{% endif %}
+        <p class="counter"><span data-count="description">{{ form.description|length }}</span>/300</p>
+      </div>
+    </div>
+
+    <div class="field{% if errors.content %} has-error{% endif %}" data-panel="text_note">
+      <label for="content">Note content</label>
+      <textarea id="content" name="content" rows="12" maxlength="5000" data-counter-for="content"
+                placeholder="Paste your notes here. Line breaks are kept exactly as you write them."
+                {% if errors.content %}aria-invalid="true" aria-describedby="content-error"{% endif %}>{{ form.content }}</textarea>
+      <div class="field-foot">
+        {% if errors.content %}<p class="field-error" id="content-error">{{ errors.content }}</p>{% else %}<p class="field-hint">Plain text. Up to 5,000 characters.</p>{% endif %}
+        <p class="counter"><span data-count="content">{{ form.content|length }}</span>/5000</p>
+      </div>
+    </div>
+
+    <div class="field{% if errors.url %} has-error{% endif %}" data-panel="link">
+      <label for="url">Link</label>
+      <input type="url" id="url" name="url" value="{{ form.url }}" maxlength="500" placeholder="https://"
+             {% if errors.url %}aria-invalid="true" aria-describedby="url-error"{% endif %}>
+      <div class="field-foot">
+        {% if errors.url %}<p class="field-error" id="url-error">{{ errors.url }}</p>{% else %}<p class="field-hint">Full address, starting with http:// or https://</p>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Submit for review</button>
+      <a class="btn btn-quiet" href="{{ url_for('student.browse') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "auth/layout.html" %}
+{% block title %}Sign in{% endblock %}
+
+{% block auth %}
+<h2 class="auth-title">Welcome back</h2>
+<p class="auth-sub">Sign in to browse the library and keep your own shelf of resources.</p>
+
+{% if error %}
+<div class="alert alert-error" role="alert">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+  <span>{{ error }}</span>
+</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('auth.login') }}" class="form" id="login-form" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="field">
+    <label for="email">Email address</label>
+    <input type="email" id="email" name="email" value="{{ form.email }}" autocomplete="username" placeholder="name@university.edu.eg" required autofocus>
+  </div>
+
+  <div class="field">
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Your password" required>
+  </div>
+
+  <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+</form>
+
+<p class="auth-switch">New here? <a href="{{ url_for('auth.register') }}">Create a student account</a></p>
+
+<div class="demo-box">
+  <p class="demo-title">Demo accounts for this project</p>
+
+  <div class="demo-row">
+    <div class="demo-id">
+      <span class="demo-role">Student</span>
+      <code>malak.hossam@student.ecu.edu.eg</code>
+      <code>Student@123</code>
+    </div>
+    <button class="btn btn-quiet btn-sm" type="button" data-fill-email="malak.hossam@student.ecu.edu.eg" data-fill-password="Student@123">Use</button>
+  </div>
+
+  <div class="demo-row">
+    <div class="demo-id">
+      <span class="demo-role">Admin</span>
+      <code>admin@ecu.edu.eg</code>
+      <code>Admin@123</code>
+    </div>
+    <button class="btn btn-quiet btn-sm" type="button" data-fill-email="admin@ecu.edu.eg" data-fill-password="Admin@123">Use</button>
+  </div>
+
+  <p class="demo-note">One deactivated student account is seeded on purpose (kareem.adel@student.ecu.edu.eg, password Student@123) to show the login refusal.</p>
+</div>
+{% endblock %}

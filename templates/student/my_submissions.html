@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}My submissions{% endblock %}
+
+{% block content %}
+<div class="shell page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Your work</p>
+      <h1>My submissions</h1>
+      <p class="page-sub">Everything you have shared, with its review status. When a resource is rejected you see the admin's reason here.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('student.add_resource') }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Add resource
+    </a>
+  </header>
+
+  <div class="stat-row">
+    <div class="stat"><strong>{{ summary.total }}</strong><span>submitted</span></div>
+    <div class="stat stat-ok"><strong>{{ summary.approved }}</strong><span>approved</span></div>
+    <div class="stat stat-wait"><strong>{{ summary.pending }}</strong><span>in review</span></div>
+    <div class="stat stat-bad"><strong>{{ summary.rejected }}</strong><span>rejected</span></div>
+  </div>
+
+  {% if resources %}
+  <ul class="sub-list">
+    {% for r in resources %}
+    <li class="sub-row">
+      <div class="sub-main">
+        <div class="sub-top">
+          <span class="status status-{{ r.status }}">{{ r.status_label }}</span>
+          <span class="type-pill type-{{ r.resource_type }} type-pill-quiet">{{ r.type_label }}</span>
+        </div>
+        <h3 class="sub-title">
+          <a href="{{ url_for('student.resource_details', resource_id=r.resource_id) }}">{{ r.title }}</a>
+        </h3>
+        <p class="sub-meta">
+          {{ r.subject_name }} &middot; submitted {{ r.submitted_at|timeago }}
+          {% if r.reviewed_at %}&middot; reviewed {{ r.reviewed_at|timeago }}{% endif %}
+        </p>
+        {% if r.status == 'rejected' %}
+        <div class="reason-box">
+          <strong>Reason from the admin</strong>
+          <p>{{ r.rejection_reason }}</p>
+        </div>
+        {% elif r.status == 'pending' %}
+        <p class="sub-hint">Waiting in the review queue. You will get a notification when the admin decides.</p>
+        {% endif %}
+      </div>
+      <a class="btn btn-quiet btn-sm" href="{{ url_for('student.resource_details', resource_id=r.resource_id) }}">View</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty">
+    <span class="empty-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8"/></svg>
+    </span>
+    <h2>You have not shared anything yet</h2>
+    <p>Add a note you are proud of, or a link that saved you before an exam.</p>
+    <div class="empty-actions">
+      <a class="btn btn-primary" href="{{ url_for('student.add_resource') }}">Add your first resource</a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

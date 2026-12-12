@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Subjects{% endblock %}
+
+{% block content %}
+<div class="shell page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Admin</p>
+      <h1>Subjects</h1>
+      <p class="page-sub">Students choose from this list when they submit a resource. Renaming a subject keeps every resource attached to it.</p>
+    </div>
+  </header>
+
+  <div class="two-col">
+    <div class="panel panel-form">
+      <h2>Add a subject</h2>
+      <p class="panel-sub">Names are unique regardless of capitalisation.</p>
+      <form method="post" action="{{ url_for('admin.add_subject') }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="sr-only" for="new-subject">Subject name</label>
+        <input type="text" id="new-subject" name="name" maxlength="100" placeholder="e.g. Compilers" required>
+        <button class="btn btn-primary" type="submit">Add subject</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Subjects</h2>
+        <span class="panel-count">{{ subjects|length }}</span>
+      </div>
+      <ul class="subject-list">
+        {% for s in subjects %}
+        <li class="subject-row">
+          <form method="post" action="{{ url_for('admin.rename_subject', subject_id=s.subject_id) }}" class="rename-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="sr-only" for="subject-{{ s.subject_id }}">Rename {{ s.name }}</label>
+            <input type="text" id="subject-{{ s.subject_id }}" name="name" value="{{ s.name }}" maxlength="100" required>
+            <button class="btn btn-quiet btn-sm" type="submit">Save</button>
+          </form>
+          <span class="subject-count">{{ s.resource_count }} approved</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

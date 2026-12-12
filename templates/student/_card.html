@@ -1,0 +1,35 @@
+{% macro resource_card(resource, is_saved, next_url) %}
+<article class="card">
+  <div class="card-head">
+    <span class="type-pill type-{{ resource.resource_type }}">
+      {% if resource.is_note %}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+      {% else %}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>
+      {% endif %}
+      {{ resource.type_label }}
+    </span>
+
+    <form method="post" action="{{ url_for('favorites.toggle', resource_id=resource.resource_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <button class="save-btn{% if is_saved %} is-saved{% endif %}" type="submit"
+              aria-pressed="{{ 'true' if is_saved else 'false' }}"
+              aria-label="{{ 'Remove from favorites' if is_saved else 'Save to favorites' }}"
+              title="{{ 'Saved. Click to remove.' if is_saved else 'Save to favorites' }}">
+        <svg viewBox="0 0 24 24" fill="{{ 'currentColor' if is_saved else 'none' }}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
+      </button>
+    </form>
+  </div>
+
+  <h3 class="card-title">
+    <a href="{{ url_for('student.resource_details', resource_id=resource.resource_id) }}">{{ resource.title }}</a>
+  </h3>
+  <p class="card-desc">{{ resource.description }}</p>
+
+  <div class="card-foot">
+    <span class="subject-pill">{{ resource.subject_name }}</span>
+    <span class="card-meta">{{ resource.submitter_name }} &middot; {{ resource.submitted_at|timeago }}</span>
+  </div>
+</article>
+{% endmacro %}

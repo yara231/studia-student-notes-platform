@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ resource.title }}{% endblock %}
+
+{% block content %}
+<div class="shell page">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="{{ url_for('student.browse') }}">Browse</a>
+    <span aria-hidden="true">/</span>
+    <a href="{{ url_for('student.browse', subject=resource.subject_id) }}">{{ resource.subject_name }}</a>
+  </nav>
+
+  {% if resource.status == 'pending' %}
+  <div class="alert alert-warning" role="status">
+    <strong>Waiting for review.</strong> Only you and the admin can see this page until it is approved.
+  </div>
+  {% elif resource.status == 'rejected' %}
+  <div class="alert alert-error" role="status">
+    <strong>Rejected.</strong> {{ resource.rejection_reason }}
+  </div>
+  {% endif %}
+
+  <div class="detail-layout">
+    <article class="detail-main">
+      <span class="type-pill type-{{ resource.resource_type }}">
+        {% if resource.is_note %}Text note{% else %}External link{% endif %}
+      </span>
+      <h1 class="detail-title">{{ resource.title }}</h1>
+      <p class="detail-desc">{{ resource.description }}</p>
+
+      <div class="meta-row">
+        <span>Shared by <strong>{{ resource.submitter_name }}</strong></span>
+        <span aria-hidden="true">&middot;</span>
+        <span>{{ resource.submitted_at|nice_date }}</span>
+        {% if resource.favorite_count %}
+        <span aria-hidden="true">&middot;</span>
+        <span>Saved {{ resource.favorite_count }} time{{ '' if resource.favorite_count == 1 else 's' }}</span>
+        {% endif %}
+      </div>
+
+      {% if resource.is_note %}
+      <div class="note-paper">
+        <pre>{{ resource.content }}</pre>
+      </div>
+      {% else %}
+      <div class="link-card">
+        <span class="link-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>
+        </span>
+        <div class="link-body">
+          <p class="link-domain">{{ resource.link_domain }}</p>
+          <p class="link-url">{{ resource.url }}</p>
+        </div>
+        <a class="btn btn-primary" href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">Open link</a>
+      </div>
+      {% endif %}
+    </article>
+
+    <aside class="detail-side">
+      {% if current_user.is_student %}
+      <div class="side-card">
+        <p class="side-title">Your shelf</p>
+        <form method="post" action="{{ url_for('favorites.toggle', resource_id=resource.resource_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <button class="btn btn-block {{ 'btn-saved' if is_saved else 'btn-outline' }}" type="submit">
+            <svg viewBox="0 0 24 24" fill="{{ 'currentColor' if is_saved else 'none' }}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
+            {{ 'Saved to favorites' if is_saved else 'Save to favorites' }}
+          </button>
+        </form>
+      </div>
+      {% endif %}
+
+      <div class="side-card">
+        <p class="side-title">Details</p>
+        <dl class="detail-list">
+          <div><dt>Subject</dt><dd>{{ resource.subject_name }}</dd></div>
+          <div><dt>Format</dt><dd>{{ resource.type_label }}</dd></div>
+          <div><dt>Submitted</dt><dd>{{ resource.submitted_at|nice_date }}</dd></div>
+          {% if resource.reviewed_at %}
+          <div><dt>Reviewed</dt><dd>{{ resource.reviewed_at|nice_date }}</dd></div>
+          <div><dt>Status</dt><dd><span class="status status-{{ resource.status }}">{{ resource.status_label }}</span></dd></div>
+          {% endif %}
+        </dl>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

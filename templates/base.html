@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Studia{% endblock %} &middot; Studia</title>
+  <meta name="description" content="Student notes and study resources, reviewed and organised by subject.">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+{% block header %}
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <a class="brand" href="{{ url_for('main.index') }}" aria-label="Studia home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H12v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H12v16h6.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>
+      </span>
+      <span class="brand-name">Studia</span>
+    </a>
+
+    {% if current_user %}
+    <nav class="nav" id="primary-nav" aria-label="Main">
+      {% if current_user.is_student %}
+        <a class="nav-link{% if request.endpoint == 'student.browse' %} is-active{% endif %}" href="{{ url_for('student.browse') }}">Browse</a>
+        <a class="nav-link{% if request.endpoint == 'student.add_resource' %} is-active{% endif %}" href="{{ url_for('student.add_resource') }}">Add resource</a>
+        <a class="nav-link{% if request.endpoint == 'student.my_submissions' %} is-active{% endif %}" href="{{ url_for('student.my_submissions') }}">My submissions</a>
+        <a class="nav-link{% if request.endpoint == 'favorites.list_favorites' %} is-active{% endif %}" href="{{ url_for('favorites.list_favorites') }}">Favorites</a>
+      {% else %}
+        <a class="nav-link{% if request.endpoint and request.endpoint.startswith('admin.review') %} is-active{% endif %}" href="{{ url_for('admin.review_queue') }}">Review queue</a>
+        <a class="nav-link{% if request.endpoint == 'admin.users' %} is-active{% endif %}" href="{{ url_for('admin.users') }}">Users</a>
+        <a class="nav-link{% if request.endpoint == 'admin.subjects' %} is-active{% endif %}" href="{{ url_for('admin.subjects') }}">Subjects</a>
+      {% endif %}
+    </nav>
+
+    <div class="topbar-actions">
+      {% if current_user.is_student %}
+      <a class="icon-btn" href="{{ url_for('notifications.list_notifications') }}" aria-label="Notifications{% if unread_notifications %} ({{ unread_notifications }} unread){% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        {% if unread_notifications %}<span class="badge" aria-hidden="true">{{ unread_notifications }}</span>{% endif %}
+      </a>
+      {% endif %}
+
+      <span class="user-chip">
+        <span class="avatar" aria-hidden="true">{{ current_user.initials }}</span>
+        <span class="user-meta">
+          <strong>{{ current_user.name }}</strong>
+          <span>{{ current_user.role }}</span>
+        </span>
+      </span>
+
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-quiet btn-sm" type="submit">Sign out</button>
+      </form>
+
+      <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    {% endif %}
+  </div>
+</header>
+{% endblock %}
+
+<main id="main">
+  {% block content %}{% endblock %}
+</main>
+
+{% block footer %}
+<footer class="footer">
+  <div class="shell footer-inner">
+    <p>Studia &middot; Student Notes &amp; Study Resources Platform</p>
+    <p class="footer-note">Course project &middot; Faculty of Computer Science, Egyptian Chinese University</p>
+  </div>
+</footer>
+{% endblock %}
+
+<div class="toast-stack" id="toasts" aria-live="polite">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+  <div class="toast toast-{{ category }}">
+    <span class="toast-mark" aria-hidden="true"></span>
+    <p>{{ message }}</p>
+    <button class="toast-close" type="button" aria-label="Dismiss">&times;</button>
+  </div>
+  {% endfor %}
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

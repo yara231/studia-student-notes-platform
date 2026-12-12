@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "student/_card.html" as cards %}
+{% block title %}Favorites{% endblock %}
+
+{% block content %}
+<div class="shell page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Your shelf</p>
+      <h1>Favorites</h1>
+      <p class="page-sub">{{ resources|length }} saved resource{{ '' if resources|length == 1 else 's' }}, ready for the night before the exam.</p>
+    </div>
+    <a class="btn btn-outline" href="{{ url_for('student.browse') }}">Browse the library</a>
+  </header>
+
+  {% if resources %}
+  <div class="card-grid">
+    {% for r in resources %}
+      {{ cards.resource_card(r, true, request.path) }}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">
+    <span class="empty-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
+    </span>
+    <h2>Your shelf is empty</h2>
+    <p>Tap the bookmark on any resource to keep it here. Favorites are private to your account.</p>
+    <div class="empty-actions">
+      <a class="btn btn-primary" href="{{ url_for('student.browse') }}">Find something to save</a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

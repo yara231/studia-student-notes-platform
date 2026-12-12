@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% import "student/_card.html" as cards %}
+{% block title %}Browse resources{% endblock %}
+
+{% block content %}
+<div class="shell page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Library</p>
+      <h1>Study resources</h1>
+      <p class="page-sub">{{ total_approved }} approved resources across {{ subjects|length }} subjects, every one reviewed by the course admin.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('student.add_resource') }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Add resource
+    </a>
+  </header>
+
+  <form class="search-panel" method="get" action="{{ url_for('student.browse') }}" role="search">
+    <div class="search-field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" name="q" value="{{ filters.keyword }}" placeholder="Search titles and descriptions" aria-label="Search resources by keyword">
+    </div>
+
+    <div class="select-wrap">
+      <label class="sr-only" for="subject">Subject</label>
+      <select name="subject" id="subject">
+        <option value="">All subjects</option>
+        {% for s in subjects %}
+        <option value="{{ s.subject_id }}"{% if filters.subject_id == s.subject_id|string %} selected{% endif %}>{{ s.name }} ({{ s.resource_count }})</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="segmented" role="radiogroup" aria-label="Resource type">
+      <label class="seg"><input type="radio" name="type" value=""{% if not filters.resource_type %} checked{% endif %}><span>All</span></label>
+      <label class="seg"><input type="radio" name="type" value="text_note"{% if filters.resource_type == 'text_note' %} checked{% endif %}><span>Notes</span></label>
+      <label class="seg"><input type="radio" name="type" value="link"{% if filters.resource_type == 'link' %} checked{% endif %}><span>Links</span></label>
+    </div>
+
+    <button class="btn btn-primary" type="submit">Search</button>
+  </form>
+
+  <div class="results-bar">
+    <p>
+      {% if filters.is_filtered %}
+        <strong>{{ resources|length }}</strong> result{{ '' if resources|length == 1 else 's' }}
+        {% if filters.keyword %}for &ldquo;{{ filters.keyword }}&rdquo;{% endif %}
+      {% else %}
+        <strong>{{ resources|length }}</strong> resources, newest first
+      {% endif %}
+    </p>
+    {% if filters.is_filtered %}
+    <a class="link-quiet" href="{{ url_for('student.browse') }}">Clear filters</a>
+    {% endif %}
+  </div>
+
+  {% if resources %}
+  <div class="card-grid">
+    {% for r in resources %}
+      {{ cards.resource_card(r, r.is_favorite, request.full_path) }}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">
+    <span class="empty-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    </span>
+    <h2>No study resources found</h2>
+    <p>Nothing matches this search yet. Try a shorter keyword, a different subject, or add the resource yourself.</p>
+    <div class="empty-actions">
+      <a class="btn btn-primary" href="{{ url_for('student.browse') }}">Reset search</a>
+      <a class="btn btn-quiet" href="{{ url_for('student.add_resource') }}">Add a resource</a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="shell page page-narrow">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Inbox</p>
+      <h1>Notifications</h1>
+      <p class="page-sub">
+        {% if unread %}{{ unread }} unread decision{{ '' if unread == 1 else 's' }} from the admin.{% else %}Every decision on your submissions lands here.{% endif %}
+      </p>
+    </div>
+    {% if unread %}
+    <form method="post" action="{{ url_for('notifications.mark_all_read') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline btn-sm" type="submit">Mark all as read</button>
+    </form>
+    {% endif %}
+  </header>
+
+  {% if notifications %}
+  <ul class="notif-list">
+    {% for n in notifications %}
+    <li class="notif{% if not n.is_read %} is-unread{% endif %}">
+      <span class="notif-mark notif-{{ n.resource_status }}" aria-hidden="true">
+        {% if n.resource_status == 'approved' %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        {% else %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        {% endif %}
+      </span>
+      <div class="notif-body">
+        <p class="notif-text">{{ n.message }}</p>
+        <p class="notif-meta">
+          {{ n.created_at|timeago }}
+          <span aria-hidden="true">&middot;</span>
+          <a href="{{ url_for('student.resource_details', resource_id=n.resource_id) }}">Open resource</a>
+        </p>
+      </div>
+      {% if not n.is_read %}
+      <form method="post" action="{{ url_for('notifications.mark_read', notification_id=n.notification_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-quiet btn-sm" type="submit">Mark read</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty">
+    <span class="empty-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    </span>
+    <h2>No notifications yet</h2>
+    <p>Share a resource and you will hear from the admin as soon as it is reviewed.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

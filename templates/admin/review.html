@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Content review{% endblock %}
+
+{% block content %}
+<div class="shell page page-wide">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Admin</p>
+      <h1>Content review</h1>
+      <p class="page-sub">Inspect each submission, then approve it for the library or reject it with a reason the student can act on.</p>
+    </div>
+  </header>
+
+  <div class="stat-row">
+    <div class="stat stat-wait"><strong>{{ counts.pending }}</strong><span>waiting for review</span></div>
+    <div class="stat stat-ok"><strong>{{ counts.approved }}</strong><span>approved</span></div>
+    <div class="stat stat-bad"><strong>{{ counts.rejected }}</strong><span>rejected</span></div>
+    <div class="stat"><strong>{{ counts.approved + counts.pending + counts.rejected }}</strong><span>submitted in total</span></div>
+  </div>
+
+  <div class="tabs">
+    <a class="tab{% if tab == 'pending' %} is-active{% endif %}" href="{{ url_for('admin.review_queue', tab='pending') }}">
+      Queue <span class="tab-count">{{ counts.pending }}</span>
+    </a>
+    <a class="tab{% if tab == 'history' %} is-active{% endif %}" href="{{ url_for('admin.review_queue', tab='history') }}">Decision history</a>
+  </div>
+
+  {% if tab == 'pending' %}
+    {% if pending %}
+    <div class="review-layout">
+      <ul class="queue">
+        {% for r in pending %}
+        <li class="queue-item{% if selected and r.resource_id == selected.resource_id %} is-active{% endif %}">
+          <a href="{{ url_for('admin.review_queue', tab='pending', selected=r.resource_id) }}">
+            <span class="queue-type">{{ r.type_label }}</span>
+            <strong class="queue-title">{{ r.title }}</strong>
+            <span class="queue-meta">{{ r.submitter_name }} &middot; {{ r.subject_name }}</span>
+            <span class="queue-time">{{ r.submitted_at|timeago }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+
+      <section class="inspect">
+        <header class="inspect-head">
+          <span class="type-pill type-{{ selected.resource_type }}">{{ selected.type_label }}</span>
+          <h2 class="inspect-title">{{ selected.title }}</h2>
+          <p class="inspect-meta">
+            {{ selected.submitter_name }} &middot; {{ selected.subject_name }} &middot; submitted {{ selected.submitted_at|short_date }}
+          </p>
+          <p class="inspect-desc">{{ selected.description }}</p>
+        </header>
+
+        <div class="inspect-body">
+          {% if selected.is_note %}
+          <pre class="note-paper note-paper-inspect">{{ selected.content }}</pre>
+          {% else %}
+          <div class="link-card link-card-inspect">
+            <div class="link-body">
+              <p class="link-domain">{{ selected.link_domain }}</p>
+              <p class="link-url">{{ selected.url }}</p>
+            </div>
+            <a class="btn btn-outline btn-sm" href="{{ selected.url }}" target="_blank" rel="noopener noreferrer">Open in new tab</a>
+          </div>
+          {% endif %}
+        </div>
+
+        <footer class="inspect-actions">
+          <form method="post" action="{{ url_for('admin.approve', resource_id=selected.resource_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-primary" type="submit">Approve and publish</button>
+          </form>
+          <button class="btn btn-danger" type="button" data-open-dialog="reject-dialog">Reject with reason</button>
+          <p class="inspect-hint">Approving publishes the resource to every student and notifies the author.</p>
+        </footer>
+      </section>
+    </div>
+    {% else %}
+    <div class="empty">
+      <span class="empty-mark empty-mark-ok" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </span>
+      <h2>The queue is clear</h2>
+      <p>Every submission has been reviewed. New ones will appear here as students share them.</p>
+      <div class="empty-actions">
+        <a class="btn btn-outline" href="{{ url_for('admin.review_queue', tab='history') }}">See decision history</a>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if selected %}
+    <dialog class="dialog" id="reject-dialog" aria-labelledby="reject-title">
+      <form method="post" action="{{ url_for('admin.reject', resource_id=selected.resource_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <h2 id="reject-title">Reject this resource</h2>
+        <p class="dialog-sub">&ldquo;{{ selected.title }}&rdquo; by {{ selected.submitter_name }}. The student sees your reason in their notification, so be specific and kind.</p>
+
+        <div class="field">
+          <label for="rejection_reason">Reason</label>
+          <textarea id="rejection_reason" name="rejection_reason" rows="5" maxlength="500" data-counter-for="rejection_reason" required
+                    placeholder="e.g. This overlaps with an approved note on the same topic. Please extend it with your own worked example and resubmit."></textarea>
+          <div class="field-foot">
+            <p class="field-hint">Required. The resource stays unpublished.</p>
+            <p class="counter"><span data-count="rejection_reason">0</span>/500</p>
+          </div>
+        </div>
+
+        <div class="dialog-actions">
+          <button class="btn btn-quiet" type="button" data-close-dialog>Cancel</button>
+          <button class="btn btn-danger" type="submit">Reject resource</button>
+        </div>
+      </form>
+    </dialog>
+    {% endif %}
+
+  {% else %}
+  <div class="panel">
+    {% if history %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Resource</th>
+          <th scope="col">Student</th>
+          <th scope="col">Decision</th>
+          <th scope="col">Reviewed</th>
+          <th scope="col">Reason given</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in history %}
+        <tr>
+          <td>
+            <a class="table-title" href="{{ url_for('student.resource_details', resource_id=r.resource_id) }}">{{ r.title }}</a>
+            <span class="table-sub">{{ r.subject_name }} &middot; {{ r.type_label }}</span>
+          </td>
+          <td>{{ r.submitter_name }}</td>
+          <td><span class="status status-{{ r.status }}">{{ r.status_label }}</span></td>
+          <td class="table-nowrap">{{ r.reviewed_at|timeago }}</td>
+          <td class="table-reason">{{ r.rejection_reason or "None" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="panel-empty">No decisions yet.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
